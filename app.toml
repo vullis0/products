@@ -1,4 +1,4 @@
-name = "金彩现场抽奖"
+name = "每日抽奖"
 start = "npm start"
 health = "/api/health"
 # Runtime configuration is supplied through platform environment variables.

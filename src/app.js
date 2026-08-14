@@ -80,7 +80,7 @@ export function createApp({ databasePath, adminPassword }) {
   app.get('/api/qr', async (req, res, next) => {
     try {
       const origin = String(req.query.origin || `${req.protocol}://${req.get('host')}`);
-      const dataUrl = await QRCode.toDataURL(origin, { width: 720, margin: 2, color: { dark: '#201708', light: '#fff8e7' } });
+      const dataUrl = await QRCode.toDataURL(origin, { width: 720, margin: 2, color: { dark: '#031225', light: '#f0f9ff' } });
       res.json({ origin, dataUrl });
     } catch (error) { next(error); }
   });

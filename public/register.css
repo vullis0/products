@@ -1,19 +1,20 @@
-.register-page { background: radial-gradient(circle at 50% -10%, #3a1110 0, #130b08 35%, #090807 70%); }
+.register-page { background-color: #020711; background-image: radial-gradient(circle at 12% 5%, rgba(72,207,255,.76), transparent 36%), radial-gradient(circle at 72% 24%, rgba(22,112,235,.62), transparent 36%), linear-gradient(140deg, #0b70a5 0, #072c68 39%, #020711 76%); position: relative; }
+.register-page::before { content: ''; position: fixed; inset: 0; opacity: .16; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E"); }
 .register-shell { width: min(100%, 480px); min-height: 100vh; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
 .register-header { display: flex; align-items: center; gap: 18px; padding-bottom: 32px; }
-.register-header h1 { margin: 2px 0 0; font-size: 20px; letter-spacing: 0; }
+.register-header h1 { margin: 2px 0 0; font-size: 19px; font-weight: 550; letter-spacing: 0; }
 .register-header p { margin: 0; }
 .register-panel { flex: 1; padding: 34px 0 24px; border-top: 1px solid var(--border); }
-.register-panel h2 { margin: 8px 0 12px; font: 700 42px/1.15 Georgia, "Songti SC", serif; color: var(--gold-soft); letter-spacing: 0; }
-.round-label { margin: 0; color: var(--red); font-weight: 800; }
+.register-panel h2 { margin: 10px 0 16px; font-size: 46px; line-height: 1.08; font-weight: 300; color: var(--text); letter-spacing: 0; }
+.round-label { margin: 0; color: var(--gold); font: 600 12px ui-monospace, SFMono-Regular, Consolas, monospace; text-transform: uppercase; }
 #register-form { margin-top: 36px; }
 .phone-field { font-size: 22px; letter-spacing: 0; }
 .submit-button { width: 100%; margin-top: 16px; min-height: 56px; font-size: 17px; }
 .form-message { min-height: 24px; margin: 10px 0 0; font-size: 14px; }
 .success-panel { text-align: center; }
 .success-seal { width: 88px; height: 88px; margin: 0 auto 24px; display: grid; place-items: center; border: 2px solid var(--success); border-radius: 50%; color: var(--success); font-weight: 800; }
-.ticket { margin: 30px 0; padding: 24px; display: grid; gap: 4px; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; }
-.ticket strong { font: 700 36px/1.2 Georgia, serif; color: var(--gold); }
+.ticket { margin: 30px 0; padding: 24px; display: grid; gap: 4px; border: 1px solid var(--border); background: rgba(2,14,31,.64); backdrop-filter: blur(16px); border-radius: 6px; }
+.ticket strong { font: 500 36px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--gold); }
 footer { text-align: center; color: var(--muted); font-size: 14px; }
 footer span { color: var(--gold); font-weight: 800; font-size: 19px; }
 @media (max-width: 360px) { .register-panel h2 { font-size: 36px; } }
