@@ -12,6 +12,15 @@ export function isRegistrationView(search) {
   return new URLSearchParams(search).get('view') === 'register';
 }
 
+export function getWinnerLayout(count, compactViewport = false) {
+  if (compactViewport) return { density: 'mobile', pageSize: 8, pageCount: Math.max(1, Math.ceil(count / 8)) };
+  if (count <= 4) return { density: 'spacious', pageSize: 4, pageCount: 1 };
+  if (count <= 8) return { density: 'standard', pageSize: 8, pageCount: 1 };
+  if (count <= 16) return { density: 'compact', pageSize: 16, pageCount: 1 };
+  if (count <= 24) return { density: 'dense', pageSize: 24, pageCount: 1 };
+  return { density: 'paged', pageSize: 20, pageCount: Math.max(1, Math.ceil(count / 20)) };
+}
+
 export function maskGeneratedPhone(random = Math.random) {
   const prefix = carrierPrefixes[Math.floor(random() * carrierPrefixes.length)];
   const suffix = String(Math.floor(random() * 10000)).padStart(4, '0');

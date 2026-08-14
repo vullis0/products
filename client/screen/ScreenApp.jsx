@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { isRegistrationView, maskGeneratedPhone } from '../../public/screen-utils.js';
+import { getWinnerLayout, isRegistrationView, maskGeneratedPhone } from '../../public/screen-utils.js';
 import Grainient from './Grainient.jsx';
 
 const grainientProps = {
@@ -59,6 +59,37 @@ function RollingStage({ prizeName }) {
   return <section className="rolling-stage"><p className="eyebrow">Drawing / Live</p><h1>{prizeName}</h1><div className="rolling-phone">{phone}</div><p>幸运号码正在抵达现场</p></section>;
 }
 
+function useCompactViewport() {
+  const [compact, setCompact] = useState(() => matchMedia('(max-width: 700px)').matches);
+  useEffect(() => {
+    const media = matchMedia('(max-width: 700px)');
+    const update = () => setCompact(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  return compact;
+}
+
+function WinnerStage({ draw }) {
+  const compactViewport = useCompactViewport();
+  const layout = getWinnerLayout(draw.winners.length, compactViewport);
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [draw.roundId, layout.pageCount]);
+  useEffect(() => {
+    if (layout.pageCount <= 1 || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = setInterval(() => setPage((current) => (current + 1) % layout.pageCount), 5000);
+    return () => clearInterval(timer);
+  }, [layout.pageCount]);
+  const start = page * layout.pageSize;
+  const winners = draw.winners.slice(start, start + layout.pageSize);
+
+  return <section id="winner-stage" className={`winner-stage winner-stage--${layout.density}`} data-winner-count={draw.winners.length}>
+    <div className="winner-heading"><p className="eyebrow">Selected / Congratulations</p><h1>{draw.prizeName}</h1></div>
+    <div id="screen-winners" className="winner-grid">{winners.map((item, index) => <div className="winner-card" style={{ animationDelay: `${index * 55}ms` }} key={`${draw.roundId}-${item.participantId ?? start + index}`}>{item.phoneMasked}</div>)}</div>
+    {layout.pageCount > 1 && <p className="winner-page" aria-live="polite"><strong>{page + 1}</strong> / {layout.pageCount}<span>{draw.winners.length} 位中奖者</span></p>}
+  </section>;
+}
+
 export default function ScreenApp() {
   const state = useLotteryState();
   const [qrUrl, setQrUrl] = useState('');
@@ -74,7 +105,7 @@ export default function ScreenApp() {
     <main className="stage">
       {!rolling && !revealed && <section id="idle-stage" className="idle-stage"><div className="headline"><p className="eyebrow">Daily Draw / Live</p><h1>此刻入场<br />下一位幸运是你</h1><p>扫描二维码，输入手机号即可参与现场抽奖</p></div><div className="qr-block"><img id="screen-qr" src={qrUrl} alt="现场报名二维码" /><span>扫码参与抽奖</span></div></section>}
       {rolling && <RollingStage prizeName={state.draw.prizeName} />}
-      {revealed && <section id="winner-stage" className="winner-stage"><p className="eyebrow">Selected / Congratulations</p><h1>{state.draw.prizeName}</h1><div id="screen-winners" className="winner-grid">{state.draw.winners.map((item, index) => <div className="winner-card" style={{ animationDelay: `${index * 90}ms` }} key={`${state.draw.roundId}-${item.participantId ?? index}`}>{item.phoneMasked}</div>)}</div></section>}
+      {revealed && <WinnerStage draw={state.draw} />}
     </main>
     <footer className="screen-footer"><span>LIVE</span><div></div><p>LUCK IS HAPPENING / 2026</p></footer>
   </>;
