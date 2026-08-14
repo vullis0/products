@@ -8,7 +8,7 @@ describe('event lottery API', () => {
   let close;
 
   beforeEach(() => {
-    ({ app, close } = createApp({ databasePath: ':memory:', adminPassword: 'test-secret' }));
+    ({ app, close } = createApp({ databasePath: ':memory:' }));
   });
 
   afterEach(() => close());
@@ -32,20 +32,14 @@ describe('event lottery API', () => {
     assert.match(response.body.error, /手机号/);
   });
 
-  test('requires an authenticated admin session', async () => {
+  test('opens the admin state without an authenticated session', async () => {
     const response = await request(app).get('/api/admin/state');
-    assert.equal(response.status, 401);
-  });
-
-  test('reports session status without producing an authentication error', async () => {
-    const response = await request(app).get('/api/admin/session');
     assert.equal(response.status, 200);
-    assert.equal(response.body.authenticated, false);
+    assert.deepEqual(response.body.prizes, []);
   });
 
   test('draws winners without repeating participants across prizes', async () => {
     const agent = request.agent(app);
-    await agent.post('/api/admin/login').send({ password: 'test-secret' }).expect(200);
     for (let index = 0; index < 5; index += 1) {
       await request(app).post('/api/register').send({ phone: `1380013800${index}` }).expect(201);
     }
@@ -64,7 +58,6 @@ describe('event lottery API', () => {
 
   test('does not create partial results when candidates are insufficient', async () => {
     const agent = request.agent(app);
-    await agent.post('/api/admin/login').send({ password: 'test-secret' }).expect(200);
     await request(app).post('/api/register').send({ phone: '13900139000' }).expect(201);
     const prize = await agent.post('/api/admin/prizes').send({ name: '幸运奖', winnerCount: 2 }).expect(201);
     const start = await agent.post('/api/admin/draw/start').send({ prizeId: prize.body.prize.id }).expect(200);
@@ -75,7 +68,6 @@ describe('event lottery API', () => {
 
   test('returns the committed result when stop is retried for the same round', async () => {
     const agent = request.agent(app);
-    await agent.post('/api/admin/login').send({ password: 'test-secret' }).expect(200);
     await request(app).post('/api/register').send({ phone: '13700137000' }).expect(201);
     const prize = await agent.post('/api/admin/prizes').send({ name: '特等奖', winnerCount: 1 }).expect(201);
     const start = await agent.post('/api/admin/draw/start').send({ prizeId: prize.body.prize.id }).expect(200);
@@ -86,7 +78,6 @@ describe('event lottery API', () => {
 
   test('deletes an awarded prize and restores its winners to the candidate pool', async () => {
     const agent = request.agent(app);
-    await agent.post('/api/admin/login').send({ password: 'test-secret' }).expect(200);
     await request(app).post('/api/register').send({ phone: '13500135000' }).expect(201);
 
     const firstPrize = await agent.post('/api/admin/prizes').send({ name: '一等奖', winnerCount: 1 }).expect(201);
@@ -112,14 +103,12 @@ describe('event lottery API', () => {
 
   test('returns not found when deleting a missing prize', async () => {
     const agent = request.agent(app);
-    await agent.post('/api/admin/login').send({ password: 'test-secret' }).expect(200);
     const response = await agent.delete('/api/admin/prizes/999').expect(404);
     assert.match(response.body.error, /奖项不存在/);
   });
 
-  test('exports a valid Excel workbook for an authenticated admin', async () => {
+  test('exports a valid Excel workbook without authentication', async () => {
     const agent = request.agent(app);
-    await agent.post('/api/admin/login').send({ password: 'test-secret' }).expect(200);
     await request(app).post('/api/register').send({ phone: '13600136000' }).expect(201);
     const response = await agent.get('/api/admin/export').buffer(true).parse((res, callback) => {
       const chunks = [];
@@ -140,6 +129,8 @@ describe('event lottery API', () => {
     const host = await request(app).get('/').expect(200);
     const register = await request(app).get('/register').expect(200);
     assert.match(host.text, /主持人后台/);
+    assert.doesNotMatch(host.text, /管理密码|登录后台|type="password"|id="logout"/);
+    assert.doesNotMatch(host.text, /id="admin-view"[^>]*hidden/);
     assert.match(register.text, /每日抽奖|活动报名/);
   });
 

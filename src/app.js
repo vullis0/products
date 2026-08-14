@@ -2,7 +2,6 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
-import cookieParser from 'cookie-parser';
 import ExcelJS from 'exceljs';
 import express from 'express';
 import QRCode from 'qrcode';
@@ -52,27 +51,20 @@ function publicState(db, draw) {
   return { participantCount, recentParticipants, winners, draw };
 }
 
-export function createApp({ databasePath, adminPassword }) {
+export function createApp({ databasePath }) {
   const db = new Database(databasePath);
   createSchema(db);
   const app = express();
-  const sessions = new Set();
   const streams = new Set();
   const completedRounds = new Map();
   let draw = { status: 'idle', prizeId: null, prizeName: null, roundId: null, winners: [] };
 
   app.disable('x-powered-by');
   app.use(express.json({ limit: '32kb' }));
-  app.use(cookieParser());
 
   function broadcast() {
     const payload = `event: state\ndata: ${JSON.stringify(publicState(db, draw))}\n\n`;
     for (const response of streams) response.write(payload);
-  }
-
-  function requireAdmin(req, res, next) {
-    if (!sessions.has(req.cookies.lottery_session)) return res.status(401).json({ error: '请先登录主持人后台' });
-    next();
   }
 
   app.get('/api/health', (req, res) => res.json({ ok: true }));
@@ -114,29 +106,7 @@ export function createApp({ databasePath, adminPassword }) {
     }
   });
 
-  app.post('/api/admin/login', (req, res) => {
-    const supplied = Buffer.from(String(req.body?.password ?? ''));
-    const expected = Buffer.from(adminPassword);
-    if (supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) {
-      return res.status(401).json({ error: '管理密码不正确' });
-    }
-    const token = crypto.randomBytes(32).toString('hex');
-    sessions.add(token);
-    res.cookie('lottery_session', token, { httpOnly: true, sameSite: 'strict', secure: false, maxAge: 12 * 60 * 60 * 1000 });
-    res.json({ ok: true });
-  });
-
-  app.get('/api/admin/session', (req, res) => {
-    res.json({ authenticated: sessions.has(req.cookies.lottery_session) });
-  });
-
-  app.post('/api/admin/logout', requireAdmin, (req, res) => {
-    sessions.delete(req.cookies.lottery_session);
-    res.clearCookie('lottery_session');
-    res.json({ ok: true });
-  });
-
-  app.get('/api/admin/state', requireAdmin, (req, res) => {
+  app.get('/api/admin/state', (req, res) => {
     const state = publicState(db, draw);
     const participants = db.prepare('SELECT id, phone, created_at createdAt FROM participants ORDER BY id DESC').all()
       .map((row) => ({ id: row.id, phoneMasked: maskPhone(row.phone), createdAt: row.createdAt }));
@@ -148,7 +118,7 @@ export function createApp({ databasePath, adminPassword }) {
     res.json({ ...state, participants, prizes });
   });
 
-  app.post('/api/admin/prizes', requireAdmin, (req, res) => {
+  app.post('/api/admin/prizes', (req, res) => {
     const name = String(req.body?.name ?? '').trim();
     const winnerCount = Number(req.body?.winnerCount);
     if (!name || name.length > 40 || !Number.isInteger(winnerCount) || winnerCount < 1 || winnerCount > 200) {
@@ -161,7 +131,7 @@ export function createApp({ databasePath, adminPassword }) {
     res.status(201).json({ prize });
   });
 
-  app.delete('/api/admin/prizes/:id', requireAdmin, (req, res) => {
+  app.delete('/api/admin/prizes/:id', (req, res) => {
     const id = Number(req.params.id);
     const prize = db.prepare('SELECT id FROM prizes WHERE id = ?').get(id);
     if (!prize) return res.status(404).json({ error: '奖项不存在' });
@@ -177,7 +147,7 @@ export function createApp({ databasePath, adminPassword }) {
     res.json({ ok: true });
   });
 
-  app.post('/api/admin/draw/start', requireAdmin, (req, res) => {
+  app.post('/api/admin/draw/start', (req, res) => {
     if (draw.status === 'rolling') return res.status(409).json({ error: '已有奖项正在抽取' });
     const prize = db.prepare('SELECT id, name, winner_count winnerCount FROM prizes WHERE id = ?').get(Number(req.body?.prizeId));
     if (!prize) return res.status(404).json({ error: '奖项不存在' });
@@ -199,7 +169,7 @@ export function createApp({ databasePath, adminPassword }) {
     return candidates.map((candidate) => ({ participantId: candidate.id, phoneMasked: maskPhone(candidate.phone), prizeName: current.prizeName, createdAt: now }));
   });
 
-  app.post('/api/admin/draw/stop', requireAdmin, (req, res) => {
+  app.post('/api/admin/draw/stop', (req, res) => {
     const roundId = String(req.body?.roundId ?? '');
     if (completedRounds.has(roundId)) return res.json({ winners: completedRounds.get(roundId), idempotent: true });
     if (draw.status !== 'rolling' || draw.roundId !== roundId) return res.status(409).json({ error: '抽奖轮次已失效，请刷新后重试' });
@@ -211,7 +181,7 @@ export function createApp({ databasePath, adminPassword }) {
     res.json({ winners });
   });
 
-  app.get('/api/admin/export', requireAdmin, async (req, res, next) => {
+  app.get('/api/admin/export', async (req, res, next) => {
     try {
       const workbook = new ExcelJS.Workbook();
       const participants = workbook.addWorksheet('报名名单');

@@ -24,7 +24,6 @@ function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, (char) => 
 async function loadState() { state = await api('/api/admin/state'); render(); }
 async function loadQr() { const data = await api(`/api/qr?origin=${encodeURIComponent(location.origin)}`); $('#qr-image').src = data.dataUrl; $('#qr-url').textContent = data.origin; $('#download-qr').onclick = () => { const link = document.createElement('a'); link.href = data.dataUrl; link.download = '现场报名二维码.png'; link.click(); }; }
 
-$('#login-form').addEventListener('submit', async (event) => { event.preventDefault(); const message = $('#login-message'); try { await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: $('#password').value }) }); $('#login-view').classList.add('hidden'); $('#admin-view').classList.remove('hidden'); await Promise.all([loadState(), loadQr()]); connectEvents(); } catch (error) { message.className = 'error'; message.textContent = error.message; } });
 $('#prize-form').addEventListener('submit', async (event) => { event.preventDefault(); const formElement = event.currentTarget; const form = new FormData(formElement); try { await api('/api/admin/prizes', { method: 'POST', body: JSON.stringify({ name: form.get('name'), winnerCount: Number(form.get('winnerCount')) }) }); formElement.reset(); formElement.winnerCount.value = 1; $('#control-message').textContent = ''; await loadState(); } catch (error) { showControlError(error.message); } });
 $('#prize-list').addEventListener('click', async (event) => {
   const drawId = event.target.dataset.draw;
@@ -45,7 +44,6 @@ $('#prize-list').addEventListener('click', async (event) => {
   } catch (error) { showControlError(error.message); }
 });
 $('#search').addEventListener('input', renderParticipants);
-$('#logout').addEventListener('click', async () => { await api('/api/admin/logout', { method: 'POST' }); location.reload(); });
 function showControlError(text) { $('#control-message').textContent = text; $('#control-message').className = 'status-message error'; }
 function connectEvents() { const events = new EventSource('/api/events'); events.addEventListener('state', () => loadState().catch(() => {})); }
-api('/api/admin/session').then(({ authenticated }) => { if (!authenticated) return; $('#login-view').classList.add('hidden'); $('#admin-view').classList.remove('hidden'); return Promise.all([loadState(), loadQr()]).then(connectEvents); }).catch(() => {});
+Promise.all([loadState(), loadQr()]).then(connectEvents).catch((error) => showControlError(error.message));
