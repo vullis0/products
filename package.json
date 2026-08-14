@@ -4,18 +4,25 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node scripts/build-screen.mjs",
+    "prestart": "npm run build",
     "start": "node src/server.js",
+    "pretest": "npm run build",
     "test": "node --test --test-concurrency=1",
-    "check": "node --check src/server.js && node --check src/app.js && node --check public/admin.js && node --check public/screen.js && node --check public/screen-utils.js && node --check public/register.js"
+    "check": "npm run build && node --check src/server.js && node --check src/app.js && node --check public/admin.js && node --check public/screen-utils.js && node --check public/register.js"
   },
   "dependencies": {
     "better-sqlite3": "^11.10.0",
     "cookie-parser": "^1.4.7",
     "exceljs": "^4.4.0",
     "express": "^5.1.0",
-    "qrcode": "^1.5.4"
+    "ogl": "^1.0.11",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
   },
   "devDependencies": {
+    "esbuild": "^0.25.9",
     "supertest": "^7.1.1"
   },
   "overrides": {

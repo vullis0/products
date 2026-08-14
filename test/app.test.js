@@ -157,4 +157,12 @@ describe('event lottery API', () => {
     assert.match(script.text, /确定删除这个奖项/);
   });
 
+  test('serves the draw screen from a React application bundle', async () => {
+    const screen = await request(app).get('/screen').expect(200);
+
+    assert.match(screen.text, /<div id="screen-root"><\/div>/);
+    assert.match(screen.text, /<script type="module" src="\/screen-bundle\.js"><\/script>/);
+    await request(app).get('/screen-bundle.js').expect(200);
+  });
+
 });
