@@ -26,7 +26,24 @@ async function loadQr() { const data = await api(`/api/qr?origin=${encodeURIComp
 
 $('#login-form').addEventListener('submit', async (event) => { event.preventDefault(); const message = $('#login-message'); try { await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: $('#password').value }) }); $('#login-view').classList.add('hidden'); $('#admin-view').classList.remove('hidden'); await Promise.all([loadState(), loadQr()]); connectEvents(); } catch (error) { message.className = 'error'; message.textContent = error.message; } });
 $('#prize-form').addEventListener('submit', async (event) => { event.preventDefault(); const formElement = event.currentTarget; const form = new FormData(formElement); try { await api('/api/admin/prizes', { method: 'POST', body: JSON.stringify({ name: form.get('name'), winnerCount: Number(form.get('winnerCount')) }) }); formElement.reset(); formElement.winnerCount.value = 1; $('#control-message').textContent = ''; await loadState(); } catch (error) { showControlError(error.message); } });
-$('#prize-list').addEventListener('click', async (event) => { const drawId = event.target.dataset.draw; const deleteId = event.target.dataset.delete; try { if (drawId) { if (state.draw.status === 'rolling' && state.draw.prizeId === Number(drawId)) await api('/api/admin/draw/stop', { method: 'POST', body: JSON.stringify({ roundId: currentRoundId }) }); else await api('/api/admin/draw/start', { method: 'POST', body: JSON.stringify({ prizeId: Number(drawId) }) }); } if (deleteId && confirm('确定删除这个未开奖奖项？')) await api(`/api/admin/prizes/${deleteId}`, { method: 'DELETE' }); await loadState(); } catch (error) { showControlError(error.message); } });
+$('#prize-list').addEventListener('click', async (event) => {
+  const drawId = event.target.dataset.draw;
+  const deleteId = event.target.dataset.delete;
+  try {
+    if (drawId) {
+      if (state.draw.status === 'rolling' && state.draw.prizeId === Number(drawId)) await api('/api/admin/draw/stop', { method: 'POST', body: JSON.stringify({ roundId: currentRoundId }) });
+      else await api('/api/admin/draw/start', { method: 'POST', body: JSON.stringify({ prizeId: Number(drawId) }) });
+    }
+    if (deleteId) {
+      const prize = state.prizes.find((item) => item.id === Number(deleteId));
+      const prompt = prize?.actualWinnerCount > 0
+        ? '确定删除这个奖项？将同时删除该奖项的全部中奖记录，中奖者会恢复抽奖资格。'
+        : '确定删除这个奖项？';
+      if (confirm(prompt)) await api(`/api/admin/prizes/${deleteId}`, { method: 'DELETE' });
+    }
+    await loadState();
+  } catch (error) { showControlError(error.message); }
+});
 $('#search').addEventListener('input', renderParticipants);
 $('#logout').addEventListener('click', async () => { await api('/api/admin/logout', { method: 'POST' }); location.reload(); });
 function showControlError(text) { $('#control-message').textContent = text; $('#control-message').className = 'status-message error'; }

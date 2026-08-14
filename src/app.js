@@ -140,7 +140,11 @@ export function createApp({ databasePath, adminPassword }) {
     const state = publicState(db, draw);
     const participants = db.prepare('SELECT id, phone, created_at createdAt FROM participants ORDER BY id DESC').all()
       .map((row) => ({ id: row.id, phoneMasked: maskPhone(row.phone), createdAt: row.createdAt }));
-    const prizes = db.prepare('SELECT id, name, winner_count winnerCount FROM prizes ORDER BY id').all();
+    const prizes = db.prepare(`
+      SELECT pr.id, pr.name, pr.winner_count winnerCount, COUNT(w.id) actualWinnerCount
+      FROM prizes pr LEFT JOIN winners w ON w.prize_id = pr.id
+      GROUP BY pr.id ORDER BY pr.id
+    `).all();
     res.json({ ...state, participants, prizes });
   });
 
@@ -159,10 +163,16 @@ export function createApp({ databasePath, adminPassword }) {
 
   app.delete('/api/admin/prizes/:id', requireAdmin, (req, res) => {
     const id = Number(req.params.id);
-    const used = db.prepare('SELECT 1 FROM winners WHERE prize_id = ?').get(id);
-    if (used) return res.status(409).json({ error: '已有中奖记录的奖项不能删除' });
+    const prize = db.prepare('SELECT id FROM prizes WHERE id = ?').get(id);
+    if (!prize) return res.status(404).json({ error: '奖项不存在' });
     if (draw.status === 'rolling' && draw.prizeId === id) return res.status(409).json({ error: '正在抽取的奖项不能删除' });
-    db.prepare('DELETE FROM prizes WHERE id = ?').run(id);
+    const roundIds = db.prepare('SELECT DISTINCT draw_round_id roundId FROM winners WHERE prize_id = ?').all(id);
+    db.transaction(() => {
+      db.prepare('DELETE FROM winners WHERE prize_id = ?').run(id);
+      db.prepare('DELETE FROM prizes WHERE id = ?').run(id);
+    })();
+    for (const { roundId } of roundIds) completedRounds.delete(roundId);
+    if (draw.prizeId === id) draw = { status: 'idle', prizeId: null, prizeName: null, roundId: null, winners: [] };
     broadcast();
     res.json({ ok: true });
   });

@@ -84,6 +84,39 @@ describe('event lottery API', () => {
     assert.deepEqual(retry.body.winners, first.body.winners);
   });
 
+  test('deletes an awarded prize and restores its winners to the candidate pool', async () => {
+    const agent = request.agent(app);
+    await agent.post('/api/admin/login').send({ password: 'test-secret' }).expect(200);
+    await request(app).post('/api/register').send({ phone: '13500135000' }).expect(201);
+
+    const firstPrize = await agent.post('/api/admin/prizes').send({ name: '一等奖', winnerCount: 1 }).expect(201);
+    const firstStart = await agent.post('/api/admin/draw/start').send({ prizeId: firstPrize.body.prize.id }).expect(200);
+    await agent.post('/api/admin/draw/stop').send({ roundId: firstStart.body.roundId }).expect(200);
+
+    const stateAfterDraw = await agent.get('/api/admin/state').expect(200);
+    assert.equal(stateAfterDraw.body.prizes[0].actualWinnerCount, 1);
+
+    await agent.delete(`/api/admin/prizes/${firstPrize.body.prize.id}`).expect(200);
+    const stateAfterDelete = await agent.get('/api/admin/state').expect(200);
+    assert.equal(stateAfterDelete.body.prizes.length, 0);
+    assert.equal(stateAfterDelete.body.winners.length, 0);
+    assert.equal(stateAfterDelete.body.participantCount, 1);
+    assert.equal(stateAfterDelete.body.draw.status, 'idle');
+    await agent.post('/api/admin/draw/stop').send({ roundId: firstStart.body.roundId }).expect(409);
+
+    const secondPrize = await agent.post('/api/admin/prizes').send({ name: '复抽奖', winnerCount: 1 }).expect(201);
+    const secondStart = await agent.post('/api/admin/draw/start').send({ prizeId: secondPrize.body.prize.id }).expect(200);
+    const secondDraw = await agent.post('/api/admin/draw/stop').send({ roundId: secondStart.body.roundId }).expect(200);
+    assert.equal(secondDraw.body.winners[0].phoneMasked, '135****5000');
+  });
+
+  test('returns not found when deleting a missing prize', async () => {
+    const agent = request.agent(app);
+    await agent.post('/api/admin/login').send({ password: 'test-secret' }).expect(200);
+    const response = await agent.delete('/api/admin/prizes/999').expect(404);
+    assert.match(response.body.error, /奖项不存在/);
+  });
+
   test('exports a valid Excel workbook for an authenticated admin', async () => {
     const agent = request.agent(app);
     await agent.post('/api/admin/login').send({ password: 'test-secret' }).expect(200);
@@ -117,4 +150,11 @@ describe('event lottery API', () => {
     assert.match(host.text, /<a[^>]+href="\/screen"[^>]+target="_blank"[^>]*>大屏抽奖<\/a>/);
     assert.doesNotMatch(host.text, />打开大屏<\/a>/);
   });
+
+  test('explains the effect of deleting an awarded prize in the confirmation prompt', async () => {
+    const script = await request(app).get('/admin.js').expect(200);
+    assert.match(script.text, /将同时删除该奖项的全部中奖记录，中奖者会恢复抽奖资格/);
+    assert.match(script.text, /确定删除这个奖项/);
+  });
+
 });
