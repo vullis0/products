@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test --test-concurrency=1",
-    "check": "node --check src/server.js && node --check src/app.js && node --check public/admin.js && node --check public/screen.js && node --check public/register.js"
+    "check": "node --check src/server.js && node --check src/app.js && node --check public/admin.js && node --check public/screen.js && node --check public/screen-utils.js && node --check public/register.js"
   },
   "dependencies": {
     "better-sqlite3": "^11.10.0",
