@@ -113,7 +113,7 @@ describe('event lottery API', () => {
   test('provides persistent registration and draw navigation from the host console', async () => {
     const host = await request(app).get('/').expect(200);
 
-    assert.match(host.text, /<a[^>]+href="\/register"[^>]+target="_blank"[^>]*>扫码报名<\/a>/);
+    assert.match(host.text, /<a[^>]+href="\/screen\?view=register"[^>]+target="_blank"[^>]*>扫码报名<\/a>/);
     assert.match(host.text, /<a[^>]+href="\/screen"[^>]+target="_blank"[^>]*>大屏抽奖<\/a>/);
     assert.doesNotMatch(host.text, />打开大屏<\/a>/);
   });
