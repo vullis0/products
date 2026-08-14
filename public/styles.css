@@ -1,0 +1,42 @@
+:root {
+  --bg: #090807;
+  --surface: #15120f;
+  --surface-2: #201a15;
+  --border: #433624;
+  --gold: #f4c95d;
+  --gold-soft: #ffe7a3;
+  --red: #d9342b;
+  --red-dark: #8e1717;
+  --text: #fff8e7;
+  --muted: #b9aa91;
+  --success: #54c98a;
+  --danger: #ff6b61;
+  --shadow: 0 12px 36px rgba(0,0,0,.35);
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); }
+body { min-height: 100vh; line-height: 1.5; }
+button, input, select { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.button { min-height: 48px; border: 1px solid transparent; border-radius: 6px; padding: 0 20px; background: var(--red); color: white; font-weight: 700; transition: background .2s, opacity .2s, border-color .2s; }
+.button:hover { background: #ee4338; }
+.button:disabled { cursor: not-allowed; opacity: .42; }
+.button.secondary { background: var(--surface-2); border-color: var(--border); color: var(--gold-soft); }
+.button.secondary:hover { border-color: var(--gold); }
+.button.ghost { background: transparent; border-color: var(--border); color: var(--muted); }
+.field { width: 100%; min-height: 52px; border: 1px solid var(--border); border-radius: 6px; background: #0d0b09; color: var(--text); padding: 0 15px; }
+.field::placeholder { color: #756b5b; }
+.label { display: block; margin-bottom: 8px; font-size: 14px; color: var(--gold-soft); font-weight: 600; }
+.muted { color: var(--muted); }
+.error { color: var(--danger); }
+.success { color: var(--success); }
+.eyebrow { color: var(--gold); font-size: 13px; font-weight: 800; text-transform: uppercase; }
+.hidden { display: none !important; }
+.brand-mark { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--gold); color: var(--gold); font-family: Georgia, serif; font-size: 23px; transform: rotate(45deg); }
+.brand-mark > span { transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

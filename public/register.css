@@ -1,0 +1,19 @@
+.register-page { background: radial-gradient(circle at 50% -10%, #3a1110 0, #130b08 35%, #090807 70%); }
+.register-shell { width: min(100%, 480px); min-height: 100vh; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+.register-header { display: flex; align-items: center; gap: 18px; padding-bottom: 32px; }
+.register-header h1 { margin: 2px 0 0; font-size: 20px; letter-spacing: 0; }
+.register-header p { margin: 0; }
+.register-panel { flex: 1; padding: 34px 0 24px; border-top: 1px solid var(--border); }
+.register-panel h2 { margin: 8px 0 12px; font: 700 42px/1.15 Georgia, "Songti SC", serif; color: var(--gold-soft); letter-spacing: 0; }
+.round-label { margin: 0; color: var(--red); font-weight: 800; }
+#register-form { margin-top: 36px; }
+.phone-field { font-size: 22px; letter-spacing: 0; }
+.submit-button { width: 100%; margin-top: 16px; min-height: 56px; font-size: 17px; }
+.form-message { min-height: 24px; margin: 10px 0 0; font-size: 14px; }
+.success-panel { text-align: center; }
+.success-seal { width: 88px; height: 88px; margin: 0 auto 24px; display: grid; place-items: center; border: 2px solid var(--success); border-radius: 50%; color: var(--success); font-weight: 800; }
+.ticket { margin: 30px 0; padding: 24px; display: grid; gap: 4px; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; }
+.ticket strong { font: 700 36px/1.2 Georgia, serif; color: var(--gold); }
+footer { text-align: center; color: var(--muted); font-size: 14px; }
+footer span { color: var(--gold); font-weight: 800; font-size: 19px; }
+@media (max-width: 360px) { .register-panel h2 { font-size: 36px; } }

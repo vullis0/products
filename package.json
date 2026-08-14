@@ -1,0 +1,24 @@
+{
+  "name": "event-lottery",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-concurrency=1",
+    "check": "node --check src/server.js && node --check src/app.js && node --check public/admin.js && node --check public/screen.js && node --check public/register.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "cookie-parser": "^1.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "supertest": "^7.1.1"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}

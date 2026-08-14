@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>金彩现场 · 报名</title><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/register.css"></head>
+<body class="register-page">
+  <main class="register-shell">
+    <header class="register-header"><div class="brand-mark" aria-hidden="true"><span>彩</span></div><div><p class="eyebrow">Live Event</p><h1>金彩现场抽奖</h1></div></header>
+    <section id="form-view" class="register-panel" aria-labelledby="register-title">
+      <p class="round-label">活动报名</p><h2 id="register-title">留下手机号<br>加入幸运名单</h2>
+      <p class="muted">报名成功后请留意现场大屏开奖。</p>
+      <form id="register-form" novalidate><label class="label" for="phone">手机号码</label><input class="field phone-field" id="phone" name="phone" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="请输入 11 位手机号" aria-describedby="form-message"><button class="button submit-button" type="submit">立即参与</button><p id="form-message" class="form-message" role="status"></p></form>
+    </section>
+    <section id="success-view" class="register-panel success-panel hidden" aria-live="polite"><div class="success-seal">已加入</div><p class="round-label">报名成功</p><h2>期待你的<br>幸运时刻</h2><div class="ticket"><span>参与号码</span><strong id="participant-id">#000</strong><span id="masked-phone"></span></div><p class="muted">请留在现场，中奖结果将在大屏公布。</p></section>
+    <footer><span id="participant-count">0</span> 人已加入幸运名单</footer>
+  </main><script type="module" src="/register.js"></script>
+</body></html>
