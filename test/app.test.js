@@ -99,7 +99,14 @@ describe('event lottery API', () => {
 
   test('generates a public registration QR code', async () => {
     const response = await request(app).get('/api/qr?origin=https%3A%2F%2Fevent.example').expect(200);
-    assert.equal(response.body.origin, 'https://event.example');
+    assert.equal(response.body.origin, 'https://event.example/register');
     assert.match(response.body.dataUrl, /^data:image\/png;base64,/);
+  });
+
+  test('opens the host console at root and exposes registration at a stable path', async () => {
+    const host = await request(app).get('/').expect(200);
+    const register = await request(app).get('/register').expect(200);
+    assert.match(host.text, /主持人后台/);
+    assert.match(register.text, /每日抽奖|活动报名/);
   });
 });

@@ -79,9 +79,10 @@ export function createApp({ databasePath, adminPassword }) {
   app.get('/api/public-state', (req, res) => res.json(publicState(db, draw)));
   app.get('/api/qr', async (req, res, next) => {
     try {
-      const origin = String(req.query.origin || `${req.protocol}://${req.get('host')}`);
-      const dataUrl = await QRCode.toDataURL(origin, { width: 720, margin: 2, color: { dark: '#031225', light: '#f0f9ff' } });
-      res.json({ origin, dataUrl });
+      const origin = String(req.query.origin || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+      const registrationUrl = `${origin}/register`;
+      const dataUrl = await QRCode.toDataURL(registrationUrl, { width: 720, margin: 2, color: { dark: '#031225', light: '#f0f9ff' } });
+      res.json({ origin: registrationUrl, dataUrl });
     } catch (error) { next(error); }
   });
   app.get('/api/events', (req, res) => {
@@ -231,6 +232,8 @@ export function createApp({ databasePath, adminPassword }) {
     } catch (error) { next(error); }
   });
 
+  app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'admin.html')));
+  app.get('/register', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
   app.use(express.static(publicDir, { extensions: ['html'] }));
   app.get('/admin', (req, res) => res.sendFile(path.join(publicDir, 'admin.html')));
   app.get('/screen', (req, res) => res.sendFile(path.join(publicDir, 'screen.html')));
