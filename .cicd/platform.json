@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "build": {
+    "language": "node"
+  },
+  "runtime": {
+    "port": 8080,
+    "health": {
+      "path": "/api/health"
+    },
+    "start": [
+      "npm",
+      "start"
+    ],
+    "resources": {
+      "profile": "small"
+    }
+  }
+}
