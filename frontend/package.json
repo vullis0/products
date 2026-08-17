@@ -1,0 +1,36 @@
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test:contact-phone": "node tests/contact-phone.mjs",
+    "test:deadline-status": "node tests/deadline-status.mjs",
+    "test:ui:document-layout": "node e2e/document-dialog-layout.mjs",
+    "test:intake-reclassify": "node e2e/intake-reclassify.mjs",
+    "test:ui:adopt-evidence": "vite build && node e2e/adopt-evidence.mjs",
+    "test:ui:assist-consolidated": "vite build && node e2e/assist-early-suspend.mjs",
+    "test:ui:assist-history": "vite build && node e2e/assist-history-state.mjs",
+    "test:ui:third-party-letter": "vite build && node e2e/third-party-letter.mjs",
+    "test:ui:item-reanalysis": "vite build && node e2e/item-reanalysis.mjs",
+    "test:ui:polling-expansion": "vite build && node e2e/composite-polling-expansion.mjs",
+    "test:ui:history-case": "vite build && node e2e/history-case-flow.mjs",
+    "test:ui": "node e2e/ui-main-flow.mjs",
+    "test:ui:build": "vite build && node e2e/ui-main-flow.mjs"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "element-plus": "^2.14.3",
+    "pinia": "^3.0.4",
+    "vue": "^3.5.39",
+    "vue-router": "^5.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.7",
+    "playwright": "^1.59.1",
+    "vite": "^8.1.1"
+  }
+}

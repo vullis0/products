@@ -1,0 +1,26 @@
+# X1 container dependencies. Embedding and reranking are provided by workstation
+# services, so local Torch/ModelScope packages from requirements.txt are omitted.
+fastapi>=0.139
+uvicorn[standard]>=0.30
+httpx>=0.27
+python-multipart>=0.0.18
+psycopg[binary]>=3.2,<4
+
+numpy==1.26.4
+
+# Document parsing
+pypdf>=4.2
+python-docx>=1.1
+openpyxl>=3.1
+mammoth
+
+# Local OCR remains available inside the application container.
+onnxruntime>=1.17
+opencv-python-headless==4.9.0.80
+shapely>=2.0
+pyclipper>=1.3
+pypdfium2>=4.30
+Pillow>=10.0
+PyYAML>=6.0
+six>=1.16
+tqdm>=4.66

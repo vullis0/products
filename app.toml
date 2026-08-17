@@ -1,0 +1,3 @@
+name = "泰顺依申请公开辅助办理系统"
+start = "./start.sh"
+health = "/api/health"

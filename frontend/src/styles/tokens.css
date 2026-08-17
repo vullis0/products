@@ -1,0 +1,60 @@
+/* ===== YSAI 设计 token（源自 泰顺依申请公开件系统-演示.html · 克制用色·政务） ===== */
+:root {
+  /* 配色 */
+  --primary: #2C63FF;
+  --primary-light: #5A83FF;
+  --primary-dark: #1E47CC;
+  --success: #52C41A;
+  --warning: #FAAD14;
+  --danger: #F5222D;
+  --ai-gradient: #2C63FF;
+
+  --bg: #F4F6FA;
+  --surface: #FFFFFF;
+  --border: #E5E9F0;
+
+  --text: #1F2733;
+  --text-2: #5B6673;
+  --text-3: #94A0AE;
+
+  /* 侧栏（深色） */
+  --sidebar-bg: #0E1B33;
+  --sidebar-text: #C3CCDA;
+  --sidebar-group: #5C6A82;
+  --sidebar-brand-sub: #7A8699;
+
+  /* 间距 */
+  --sp-xs: 4px;
+  --sp-sm: 8px;
+  --sp-md: 16px;
+  --sp-lg: 24px;
+  --sp-xl: 32px;
+
+  /* 圆角 */
+  --r-base: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-round: 9999px;
+
+  /* 阴影 */
+  --shadow: 0 1px 3px rgba(20, 40, 80, .06), 0 4px 16px rgba(20, 40, 80, .05);
+  --shadow-lg: 0 8px 32px rgba(20, 40, 80, .12);
+
+  /* 与 Element Plus 对齐主色 */
+  --el-color-primary: var(--primary);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #app { height: 100%; }
+
+body {
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
