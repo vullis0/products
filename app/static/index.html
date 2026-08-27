@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8"/>
+<base href="./"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>专利撰写 v2 · 人工主导 + 全程溯源</title>
+<style>
+  :root { --bg:#0f1419; --panel:#1a2230; --line:#2a3444; --fg:#e6edf3; --mut:#8b98a9;
+          --acc:#3b82f6; --ok:#22c55e; --warn:#f59e0b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC",sans-serif;
+         background:var(--bg); color:var(--fg); font-size:14px; }
+  header { padding:12px 20px; border-bottom:1px solid var(--line); display:flex;
+           align-items:center; gap:16px; background:var(--panel); }
+  header h1 { font-size:16px; margin:0; font-weight:600; }
+  header .tag { color:var(--mut); font-size:12px; }
+  .wrap { display:grid; grid-template-columns:260px 1fr 320px; height:calc(100vh - 49px); }
+  .col { overflow-y:auto; padding:14px; }
+  .col.left { border-right:1px solid var(--line); }
+  .col.right { border-left:1px solid var(--line); background:#12181f; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--mut);
+       margin:0 0 10px; }
+  button { background:var(--acc); color:#fff; border:0; border-radius:6px; padding:7px 12px;
+           font-size:13px; cursor:pointer; }
+  button.ghost { background:transparent; border:1px solid var(--line); color:var(--fg); }
+  button.sm { padding:4px 8px; font-size:12px; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  input, textarea { width:100%; background:#0c1117; border:1px solid var(--line);
+           color:var(--fg); border-radius:6px; padding:8px; font-size:13px; font-family:inherit; }
+  textarea { min-height:70px; resize:vertical; }
+  .proj { padding:8px 10px; border:1px solid var(--line); border-radius:6px; margin-bottom:6px;
+          cursor:pointer; }
+  .proj:hover { border-color:var(--acc); }
+  .proj.active { border-color:var(--acc); background:#182234; }
+  .proj .n { font-weight:500; }
+  .proj .d { color:var(--mut); font-size:11px; }
+  .stage { border:1px solid var(--line); border-radius:8px; margin-bottom:10px; overflow:hidden; }
+  .stage .hd { padding:10px 12px; display:flex; align-items:center; gap:10px;
+               background:#141c28; cursor:pointer; }
+  .stage .hd .name { font-weight:600; flex:1; }
+  .badge { font-size:11px; padding:2px 8px; border-radius:10px; }
+  .badge.not_started { background:#33415522; color:var(--mut); border:1px solid var(--line); }
+  .badge.ready_for_review { background:#f59e0b22; color:var(--warn); border:1px solid #f59e0b55; }
+  .badge.approved { background:#22c55e22; color:var(--ok); border:1px solid #22c55e55; }
+  .badge.human { background:#3b82f622; color:var(--acc); border:1px solid #3b82f655; }
+  .stage .bd { padding:12px; border-top:1px solid var(--line); display:none; }
+  .stage.open .bd { display:block; }
+  .field { margin-bottom:12px; }
+  .field label { display:block; color:var(--mut); font-size:11px; margin-bottom:4px; }
+  .row { display:flex; gap:8px; margin-bottom:8px; }
+  .cite { border:1px solid var(--line); border-radius:6px; padding:8px; margin-bottom:8px; }
+  .cite .pub { font-weight:600; color:var(--acc); }
+  .cite .t { font-size:12px; color:var(--fg); margin:2px 0; }
+  .cite .m { font-size:11px; color:var(--mut); }
+  .cite.manual { border-color:#3b82f655; }
+  a { color:var(--acc); }
+  .muted { color:var(--mut); }
+  .toast { position:fixed; bottom:16px; left:50%; transform:translateX(-50%);
+           background:var(--panel); border:1px solid var(--line); padding:10px 16px;
+           border-radius:8px; opacity:0; transition:.2s; z-index:99; }
+  .toast.show { opacity:1; }
+  .claim { display:flex; gap:6px; margin-bottom:6px; align-items:flex-start; }
+  .claim textarea { min-height:44px; }
+  pre.preview { white-space:pre-wrap; background:#0c1117; padding:12px; border-radius:8px;
+                border:1px solid var(--line); font-family:inherit; line-height:1.6; }
+</style>
+</head>
+<body>
+<header>
+  <h1>专利撰写 v2</h1>
+  <span class="tag">人工主导 · 全程溯源 · CNIPA</span>
+  <span class="tag" id="modelState"></span>
+</header>
+<div class="wrap">
+  <div class="col left">
+    <h2>项目</h2>
+    <button class="sm" style="width:100%;margin-bottom:10px" onclick="newProject()">+ 新建项目</button>
+    <div id="projList"></div>
+  </div>
+  <div class="col mid">
+    <div id="stages"><p class="muted">左侧选择或新建一个项目。</p></div>
+  </div>
+  <div class="col right">
+    <h2>对比文献（可溯源）</h2>
+    <div id="citations"><p class="muted">—</p></div>
+    <div id="addCite" style="margin-top:12px; display:none">
+      <h2>手动补充对比专利</h2>
+      <input id="ncPub" placeholder="公开号 CN..." style="margin-bottom:6px"/>
+      <input id="ncTitle" placeholder="标题" style="margin-bottom:6px"/>
+      <input id="ncUrl" placeholder="原文 URL" style="margin-bottom:6px"/>
+      <button class="sm" onclick="addCitation()">添加</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = ""; // same-origin
+// asteam preview serves this page under /p/<project>/<port>/ — so every request
+// must be RELATIVE (no leading slash) to keep the prefix. rel() strips it.
+function rel(p){ return new URL(p.replace(/^\//,''), document.baseURI).toString(); }
+let CUR = null;  // current project id
+const STAGES = [
+  ["intake","交底归一化"],["disclosure","技术交底书"],["search","专利检索"],
+  ["comparison","对比分析"],["final_draft","终稿"]
+];
+const FIELDS = {
+  intake: ["title_candidate","technical_field","background","problem_statement",
+           "proposed_solution","innovation_points","keywords"],
+  disclosure: ["title","technical_field","background_overview","background_problems",
+               "core_innovation_points","system_design","beneficial_effects","implementation_details"],
+  comparison: ["overall_risk_summary","defendable_differentiators","recommended_claim_focus","wording_risks"],
+  final_draft: ["title","technical_field","background_art","invention_content",
+                "beneficial_effects","embodiments","abstract_text"],
+};
+const openStages = new Set(["intake"]);
+
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1800); }
+async function j(url,opt){ const r=await fetch(rel(url),opt); if(!r.ok){ throw new Error((await r.json()).detail||r.statusText);} return r.json(); }
+
+async function boot(){
+  try { const h=await j("/api/health"); document.getElementById('modelState').textContent =
+        h.model_ready ? "模型就绪" : "⚠ 未配置模型 key"; } catch(e){}
+  loadProjects();
+}
+async function loadProjects(){
+  const d = await j("/api/projects");
+  const el = document.getElementById('projList'); el.innerHTML="";
+  if(!d.projects.length){ el.innerHTML='<p class="muted">暂无项目</p>'; }
+  d.projects.forEach(p=>{
+    const div=document.createElement('div'); div.className="proj"+(p.id===CUR?" active":"");
+    div.innerHTML=`<div class="n">${p.name}</div><div class="d">${p.id}</div>`;
+    div.onclick=()=>selectProject(p.id); el.appendChild(div);
+  });
+}
+async function newProject(){
+  const name = prompt("项目名称"); if(!name) return;
+  const idea = prompt("发明构思（一句话描述你的技术方案）"); if(!idea) return;
+  const d = await j("/api/projects",{method:"POST",headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({input:{project_name:name, idea, context:""}})});
+  CUR=d.project_id; await loadProjects(); selectProject(CUR); toast("已创建");
+}
+async function selectProject(pid){
+  CUR=pid; await loadProjects(); render();
+}
+async function render(){
+  const d = await j(`/api/projects/${CUR}`);
+  renderStages(d.stages); renderCitations(d.citations);
+  document.getElementById('addCite').style.display="block";
+}
+function renderStages(stages){
+  const el=document.getElementById('stages'); el.innerHTML="";
+  STAGES.forEach(([key,label])=>{
+    const s = stages[key]; const isOpen = openStages.has(key);
+    const box=document.createElement('div'); box.className="stage"+(isOpen?" open":"");
+    const editedBy = s.last_edited_by==="human" ? '<span class="badge human">人工编辑</span>':'';
+    box.innerHTML = `
+      <div class="hd" onclick="toggle('${key}')">
+        <span class="name">${label}</span>${editedBy}
+        <span class="badge ${s.status}">${statusLabel(s.status)}</span>
+      </div>
+      <div class="bd" id="bd-${key}"></div>`;
+    el.appendChild(box);
+    if(isOpen) renderStageBody(key,s);
+  });
+}
+function statusLabel(s){ return {not_started:"未开始",ready_for_review:"待审阅",approved:"已批准"}[s]||s; }
+function toggle(k){ if(openStages.has(k)) openStages.delete(k); else openStages.add(k); render(); }
+
+function renderStageBody(key,s){
+  const bd=document.getElementById(`bd-${key}`); if(!bd) return;
+  let html = `<div class="row">
+     <button class="sm" onclick="runStage('${key}')">${s.status==='not_started'?'生成':'重新生成'}</button>
+     <button class="sm ghost" onclick="saveStage('${key}')">保存编辑</button>
+     <button class="sm ghost" onclick="approveStage('${key}')">批准</button>`;
+  if(key==='search') html += `<button class="sm" onclick="runSearch()">CNIPA 检索</button>`;
+  if(key==='final_draft') html += `<button class="sm ghost" onclick="exportFinal()">导出 docx</button>
+     <button class="sm ghost" onclick="previewFinal()">预览溯源</button>`;
+  html += `</div>`;
+
+  if(key==='final_draft'){ html += renderClaims(s.payload.claims||[]); }
+  (FIELDS[key]||[]).forEach(f=>{
+    const v=s.payload[f]; const isArr=Array.isArray(v);
+    const val = isArr ? (v||[]).join("\n") : (v||"");
+    html += `<div class="field"><label>${f}${isArr?' （每行一项）':''}</label>
+      <textarea data-stage="${key}" data-field="${f}" data-arr="${isArr}">${escapeHtml(val)}</textarea>
+      <div class="row" style="margin-top:4px"><button class="sm ghost" onclick="refine('${key}','${f}')">AI 局部改写</button></div>
+    </div>`;
+  });
+  if(key==='search'){ const p=s.payload;
+    html += `<div class="muted" style="font-size:12px">检索词: ${(p.query_terms||[]).join(', ')||'—'} · 命中引用: ${(p.citation_ids||[]).length}</div>`;
+    html += `<div class="field"><label>检索词（逗号分隔，用于 CNIPA 检索）</label><input id="searchTerms" placeholder="异构, 批调度, 算子亲和度"/></div>`; }
+  bd.innerHTML=html;
+}
+function renderClaims(claims){
+  let h=`<div class="field"><label>权利要求（逐条编辑 / AI 局部改写）</label>`;
+  claims.forEach((c,i)=>{
+    h+=`<div class="claim">
+      <span class="muted" style="padding-top:10px">${c.number||i+1}${c.is_independent?'*':''}</span>
+      <textarea data-claim="${i}">${escapeHtml(c.text||"")}</textarea>
+      <button class="sm ghost" onclick="refineClaim(${i})" style="white-space:nowrap">改写</button>
+    </div>`;
+  });
+  return h+`</div>`;
+}
+function renderCitations(cits){
+  const el=document.getElementById('citations');
+  if(!cits.length){ el.innerHTML='<p class="muted">尚无对比文献。运行检索或手动补充。</p>'; return; }
+  el.innerHTML="";
+  cits.forEach(c=>{
+    const div=document.createElement('div'); div.className="cite"+(c.added_by==='manual'?' manual':'');
+    div.innerHTML=`<div class="pub">${c.publication_number||'（无公开号）'} ${c.added_by==='manual'?'· 人工':''}</div>
+      <div class="t">${escapeHtml(c.title||'')}</div>
+      <div class="m">${c.url?`<a href="${c.url}" target="_blank">原文 ↗</a>`:''} ${c.snapshot_path?'· 有快照':''} ${c.retrieved_at?'· '+c.retrieved_at.slice(0,10):''}</div>
+      <button class="sm ghost" style="margin-top:6px" onclick="delCite('${c.id}')">移除</button>`;
+    el.appendChild(div);
+  });
+}
+async function runStage(k){ toast("生成中…（真实调用模型，请稍候）");
+  try{ await j(`/api/projects/${CUR}/stages/${k}/run`,{method:"POST"}); toast("已生成"); render(); }
+  catch(e){ toast("失败: "+e.message); } }
+async function saveStage(k){
+  const payload = collectStage(k);
+  await j(`/api/projects/${CUR}/stages/${k}`,{method:"PUT",headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  toast("已保存（回流主轨）"); render();
+}
+function collectStage(k){
+  // rebuild payload from current DOM (fields + claims), preserving unknown fields via last fetch
+  const payload={};
+  document.querySelectorAll(`textarea[data-stage="${k}"]`).forEach(t=>{
+    const f=t.dataset.field; payload[f] = t.dataset.arr==="true" ? t.value.split("\n").filter(x=>x.trim()) : t.value;
+  });
+  if(k==='final_draft'){
+    const claims=[]; document.querySelectorAll('textarea[data-claim]').forEach((t,i)=>{
+      claims.push({number:i+1, text:t.value, is_independent:i===0}); });
+    payload.claims=claims; payload.references = LAST_REFS;
+  }
+  return payload;
+}
+let LAST_REFS=[];
+async function approveStage(k){ await j(`/api/projects/${CUR}/stages/${k}/approve`,{method:"POST"}); toast("已批准"); render(); }
+async function refine(k,f){
+  const ins=prompt(`对「${f}」的修改指令（AI 只改这一段）`); if(!ins) return;
+  toast("局部改写中…");
+  await j(`/api/projects/${CUR}/stages/${k}/refine`,{method:"POST",headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({field_path:f,instruction:ins})}); toast("已改写"); render();
+}
+async function refineClaim(i){
+  const ins=prompt(`对第 ${i+1} 条权利要求的修改指令`); if(!ins) return; toast("改写中…");
+  await j(`/api/projects/${CUR}/stages/final_draft/refine`,{method:"POST",headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({field_path:"claims.text",instruction:ins,list_index:i})}); toast("已改写"); render();
+}
+async function runSearch(){
+  const raw=(document.getElementById('searchTerms')||{}).value||"";
+  const terms=raw.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+  if(!terms.length){ toast("请填检索词"); return; }
+  toast("CNIPA 检索中…（需浏览器过 WAF，可能较慢）");
+  try{ const d=await j(`/api/projects/${CUR}/search`,{method:"POST",headers:{'Content-Type':'application/json'},body:JSON.stringify({terms})});
+    toast(`检索完成: ${d.citations.length} 条`); render(); }
+  catch(e){ toast("检索不可用: "+e.message); }
+}
+async function addCitation(){
+  const pub=document.getElementById('ncPub').value, title=document.getElementById('ncTitle').value, url=document.getElementById('ncUrl').value;
+  if(!pub&&!title){ toast("至少填公开号或标题"); return; }
+  await j(`/api/projects/${CUR}/citations`,{method:"POST",headers:{'Content-Type':'application/json'},body:JSON.stringify({publication_number:pub,title,url})});
+  document.getElementById('ncPub').value=document.getElementById('ncTitle').value=document.getElementById('ncUrl').value="";
+  toast("已添加"); render();
+}
+async function delCite(id){ await j(`/api/projects/${CUR}/citations/${id}`,{method:"DELETE"}); toast("已移除"); render(); }
+function exportFinal(){ window.open(rel(`/api/projects/${CUR}/export/final`),"_blank"); }
+async function previewFinal(){
+  const d=await j(`/api/projects/${CUR}/preview/final`);
+  const w=window.open("","_blank");
+  w.document.write(`<meta charset=utf-8><title>终稿溯源预览</title><body style="font-family:sans-serif;max-width:800px;margin:40px auto;line-height:1.7"><pre style="white-space:pre-wrap">${escapeHtml(d.markdown)}</pre>`);
+}
+function escapeHtml(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+// keep references from last project fetch for final_draft save
+async function render2(){}
+const _origRender=render;
+render=async function(){ const d=await j(`/api/projects/${CUR}`);
+  LAST_REFS=(d.stages.final_draft.payload.references)||[];
+  renderStages(d.stages); renderCitations(d.citations);
+  document.getElementById('addCite').style.display="block"; };
+boot();
+</script>
+</body>
+</html>

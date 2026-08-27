@@ -1,0 +1,17 @@
+# Core backend service dependencies (no ML / no browser).
+# The API server, workflow, store, renderers and DeepSeek runner need only these.
+# Install: pip install -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements-core.txt
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.0.0
+python-multipart>=0.0.9
+python-dotenv>=1.0.0
+openai>=1.0.0
+python-docx>=1.0.0
+openpyxl>=3.1.0
+requests>=2.31.0
+lxml>=5.0.0
+latex2mathml>=3.81.0
+docx-equation>=0.3.0
+mammoth>=1.6.0
+python-pptx>=0.6.21

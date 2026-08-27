@@ -1,0 +1,28 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+node_modules/
+outputs/
+tmp/
+patent-ui/.next/
+patent-ui/node_modules/
+patent-ui/tsconfig.tsbuildinfo
+agent-ui/.next/
+agent-ui/node_modules/
+agent-ui/tsconfig.tsbuildinfo
+
+# Local secrets
+.env
+.env.local
+
+# v2 runtime data (SQLite DB, snapshots, generated artifacts)
+runtime/
+benchmark/runs/
+.asteam-product.log
+
+# React frontend build inputs (web_dist is committed/shipped; node_modules is not)
+web/node_modules/
+web/dist/
+.tools/

@@ -1,0 +1,6 @@
+{
+  "name": "patent-agno2-render",
+  "private": true,
+  "description": "local @mermaid-js/mermaid-cli (mmdc) for server-side flowchart PNGs",
+  "dependencies": { "@mermaid-js/mermaid-cli": "^11.4.0" }
+}

@@ -1,0 +1,22 @@
+python-dotenv>=1.0.0
+openai>=1.0.0
+python-multipart>=0.0.9
+uvicorn[standard]>=0.30.0
+fastapi>=0.115.0
+pydantic>=2.0.0
+python-docx>=1.0.0
+openpyxl>=3.1.0
+sentence-transformers>=3.0.0
+lancedb>=0.17.0
+tantivy>=0.22.0
+requests>=2.31.0
+# Uploaded PDF parsing (text/images) + embedded-comment extraction (highlights/notes).
+pypdf>=4.0.0
+pymupdf>=1.24.0
+lxml>=5.0.0
+latex2mathml>=3.81.0
+docx-equation>=0.3.0
+
+mammoth>=1.6.0
+python-pptx>=0.6.21
+# Optional CNIPA live search: pip install -r requirements-cnipa.txt && python -m playwright install chromium

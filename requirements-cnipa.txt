@@ -1,0 +1,4 @@
+# Playwright + Chromium —— 附图渲染（mmdc 驱动 Chromium）与在线专利检索都要用。
+# 后端没有它也能出正文，只是附图/检索不可用。
+# 【不要手动改这个文件】run-mac.sh 会自动安装它并下载 Chromium。
+playwright>=1.40.0

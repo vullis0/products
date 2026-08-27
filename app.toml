@@ -1,0 +1,3 @@
+name   = "专利撰写 v2（人工主导·全程溯源）"
+start  = "bash start.sh"
+health = "/api/health"

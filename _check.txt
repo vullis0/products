@@ -1,0 +1,14 @@
+终稿显示修复验证清单：
+
+问题：前端把 claims (list[Claim]) 当字符串数组渲染 → 显示乱码
+修复：
+1. web/src/lib/stages.ts - 新增 'claims' 字段类型，final_draft.claims 改用
+2. web/src/components/DocumentView.tsx - Section 组件识别 claims 类型，按 Claim 对象数组渲染
+   - 读模式：<ol class="claims-list"> 显示编号+独立/从属标记+文本+引用chip
+   - 编辑模式：每个 claim 独立编辑框+独立权利要求勾选
+3. web/src/styles.css - 补 .claims-list 样式（独立=左边框accent、从属=灰）
+4. npm run build + 重启 → 新前端已生效
+
+待验证：用户重新生成终稿或打开已有终稿项目，claims 正常显示编号列表而非乱码
+
+后端导出逻辑未动（已正常），render_claims_markdown / _docx_claims 正确读 Claim.text
