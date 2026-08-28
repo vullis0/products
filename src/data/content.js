@@ -1,0 +1,78 @@
+export const portfolioContent = {
+  brand: {
+    name: 'VULLIS',
+    role: 'AI DESIGNER',
+    mark: 'VULLIS / 01',
+  },
+  hero: {
+    eyebrow: 'AI APPLICATION DEVELOPMENT / 2026',
+    title: 'Building reliable agents\nfor real-world workflows.',
+    description: '我用 Agent、RAG 与可复盘的工程系统，把复杂的 AI 能力变成可靠、可使用的应用。',
+    location: 'HANGZHOU / CN',
+    status: 'AVAILABLE FOR SELECTED PROJECTS',
+    directionHint: 'EXPLORE THE TERRAIN',
+    gridLabel: 'GENERATIVE FIELD / 01',
+  },
+  about: {
+    label: 'ABOUT / 01',
+    title: '让 AI 从一次回答，变成一条可复盘的执行链路。',
+    portrait: '/media/vullis-portrait.png',
+    intro: '我是 vullis，一名专注 AI 应用开发与 Agent 系统设计的研究生开发者，现就读于杭州电子科技大学网络与信息安全专业。',
+    detail: '我关注模型接入、工具调用、上下文治理、结构化记忆与安全边界，把 RAG、ReAct、Multi-Agent 和 MCP 组合成真正能落地的工作流。',
+    email: '1215687515@qq.com',
+    phone: '19818261839',
+    socials: [
+      { label: 'EMAIL', href: 'mailto:1215687515@qq.com' },
+      { label: 'PHONE', href: 'tel:19818261839' },
+    ],
+  },
+  stats: [
+    { value: '95%', label: 'RAG TOP-5 ACCURACY' },
+    { value: '60→0', label: 'REPEATED FILE READS' },
+    { value: '100%', label: 'VERIFIER PASS RATE' },
+  ],
+  projects: [
+    {
+      number: '01',
+      title: 'Privacy Compliance Intelligence',
+      category: 'RAG / AGENT / MCP',
+      year: '2025 — NOW',
+      description: '面向移动应用隐私合规检测，构建从法规检索、权限与 SDK 分析到风险识别和整改建议生成的智能检测平台。',
+      image: 'https://images.unsplash.com/photo-1633412802994-5c058f151b66?auto=format&fit=crop&w=1800&q=76',
+      size: 'feature',
+    },
+    {
+      number: '02',
+      title: 'Local Agent Harness',
+      category: 'AGENT SYSTEM / TOOL SAFETY',
+      year: '2026 — NOW',
+      description: '为本地代码仓库长链路任务设计 Agent Harness，统一模型接入、工具执行、checkpoint 恢复、上下文预算和结构化记忆。',
+      image: 'https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1400&q=76',
+      size: 'tall',
+    },
+  ],
+  capabilities: [
+    { number: '01', title: 'Agent Architecture', text: '把规划、执行、验证和恢复组织成一条可观测、可复盘的智能执行链路。', tags: ['REACT', 'MULTI-AGENT'] },
+    { number: '02', title: 'RAG Systems', text: '从法规与业务知识中构建混合检索、重排和标量过滤，让模型回答有依据。', tags: ['LANGCHAIN', 'LLAMAINDEX'] },
+    { number: '03', title: 'Long-context Engineering', text: '通过分层上下文、预算裁剪与结构化摘要，控制 prompt 膨胀并保留当前请求。', tags: ['MEMORY', 'CHECKPOINT'] },
+    { number: '04', title: 'Tool Safety', text: '建立参数校验、工作区隔离、高风险审批和敏感信息脱敏等工具安全边界。', tags: ['MCP', 'GUARDRAILS'] },
+  ],
+  contact: {
+    label: 'CONTACT / 05',
+    title: 'Have an\ninteresting\nproblem?',
+    description: '如果你正在构建一个 AI 应用，或想把 Agent 从 Demo 推进到可靠系统，欢迎联系我。',
+    email: '1215687515@qq.com',
+    phone: '19818261839',
+    city: 'HANGZHOU / CN',
+    socials: [
+      { label: 'EMAIL', href: 'mailto:1215687515@qq.com' },
+      { label: 'PHONE', href: 'tel:19818261839' },
+      { label: 'GITHUB', href: 'https://github.com' },
+    ],
+  },
+  nav: [
+    { label: 'ABOUT', href: '#about' },
+    { label: 'WORK', href: '#work' },
+    { label: 'CAPABILITIES', href: '#capabilities' },
+  ],
+}

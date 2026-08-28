@@ -1,0 +1,17 @@
+.grainient-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 65% 30%, #124b79 0%, #06142b 42%, #020712 100%);
+}
+
+.grainient-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.grainient-container[data-fallback='true'] {
+  background: radial-gradient(circle at 65% 30%, #124b79 0%, #06142b 42%, #020712 100%);
+}
